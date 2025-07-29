@@ -41,6 +41,7 @@
         }
     },
     "scripts": {
+        "queue": "php artisan queue:listen --tries=1",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

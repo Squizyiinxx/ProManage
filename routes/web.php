@@ -6,6 +6,7 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\TasksController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\DashboardController;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -13,15 +14,13 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/projects', [ProjectsController::class, 'index'])->name('projects');
     Route::get('/projects/show/{id}', [ProjectsController::class, 'show'])->name('projects.show');
     Route::get('/projects/history', [ProjectsController::class, 'auditTrail'])->name('projects.history');
     Route::post('/projects/export', [ProjectsController::class, 'export'])->name('projects.export');
     Route::post('/projects/import', [ProjectsController::class, 'importExcel'])->name('projects.import');
+    Route::post('/projects/{id}/mark-as-completed', [ProjectsController::class, 'markAscompleted'])->name('projects.mark-as-completed');
     
     Route::get('/tasks', [TasksController::class, 'index'])->name('tasks');
     Route::get('/tasks/show/{id}', [TasksController::class, 'show'])->name('tasks.show');

@@ -230,6 +230,13 @@ class ProjectsController extends Controller
         return back()->with('success', 'Project exporting process');
     }
 
+    public function markAscompleted($id)
+    {
+        $project = Projects::findOrFail($id);
+        $project->update(['status' => 'completed']);
+        return redirect()->route('projects')->with('success', 'Project marked as completed successfully.');
+    }
+
     public function importExcel(Request $request)
     {
         $request->validate([

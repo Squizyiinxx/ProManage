@@ -40,14 +40,8 @@ onMounted(() => {
 
                     <div class="flex flex-col gap-4 sm:flex-row">
                         <a
-                            href="/register"
-                            class="text-primary-foreground bg-primary hover:bg-primary/90 inline-flex items-center justify-center rounded-md px-6 py-3 text-base font-medium shadow transition"
-                        >
-                            Ayoo Daftar
-                        </a>
-                        <a
-                            href="/demo"
-                            class="border-border bg-card hover:bg-muted inline-flex items-center justify-center rounded-md border px-6 py-3 text-base font-medium transition"
+                            href="/login"
+                             class="text-primary-foreground bg-primary hover:bg-primary/90 inline-flex items-center justify-center rounded-md px-6 py-3 text-base font-medium shadow transition"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path

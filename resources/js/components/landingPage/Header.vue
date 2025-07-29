@@ -20,13 +20,8 @@ const toggleSidebar = () => {
                     <a href="#testimonials" class="hover:text-primary font-medium transition">Testimoni</a>
                     <a href="#pricing" class="hover:text-primary font-medium transition">Harga</a>
                     <a href="#contact" class="hover:text-primary font-medium transition">Kontak</a>
-                    <a href="/login" class="text-primary hover:text-primary/80 font-medium transition">Masuk</a>
-                    <a
-                        href="/register"
-                        class="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-4 py-2 text-sm font-medium transition"
-                    >
-                        Daftar Sekarang
-                    </a>
+                    <a href="/login"   class="bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-4 py-2 text-sm font-medium transition"
+                    >Masuk</a>
                 </div>
 
                 <div class="md:hidden">
@@ -48,7 +43,6 @@ const toggleSidebar = () => {
                 <a href="#features" class="hover:bg-muted block rounded-md px-3 py-2 text-base font-medium">Feature</a>
                 <a href="#testimonials" class="hover:bg-muted block rounded-md px-3 py-2 text-base font-medium">Testimonials</a>
                 <a href="#pricing" class="hover:bg-muted block rounded-md px-3 py-2 text-base font-medium">Pricing</a>
-                <a href="#contact" class="hover:bg-muted block rounded-md px-3 py-2 text-base font-medium">Contact</a>
                 <a href="/login" class="text-primary hover:bg-muted block rounded-md px-3 py-2 text-base font-medium">Masuk</a>
                 <a
                     href="/register"

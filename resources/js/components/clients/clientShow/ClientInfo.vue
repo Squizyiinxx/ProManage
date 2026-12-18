@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <template>
-    <Card>
+    <Card :title="title || 'Client Info'">
         <template #icon>
             <Folder class="text-primary mr-2 h-5 w-5" />
         </template>

@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { useAppearance } from '@/composables/useAppearance';
 import type { BreadcrumbItemType } from '@/types';
+import { Moon, Sun } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 withDefaults(
     defineProps<{
@@ -11,6 +15,21 @@ withDefaults(
         breadcrumbs: () => [],
     },
 );
+
+const { appearance, updateAppearance } = useAppearance();
+
+const isDark = computed(() => {
+    if (appearance.value === 'dark') return true;
+    if (appearance.value === 'light') return false;
+    if (typeof window !== 'undefined') {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+});
+
+const toggleAppearance = () => {
+    updateAppearance(isDark.value ? 'light' : 'dark');
+};
 </script>
 
 <template>
@@ -23,5 +42,17 @@ withDefaults(
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </template>
         </div>
+
+        <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            @click="toggleAppearance"
+            :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+        >
+            <Sun v-if="isDark" class="h-4 w-4" />
+            <Moon v-else class="h-4 w-4" />
+        </Button>
     </header>
 </template>

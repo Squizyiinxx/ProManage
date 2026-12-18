@@ -23,12 +23,13 @@ defineProps<{
 <template>
     <DialogLayout :title="title" route-name="task.store" :form="form">
         <template #trigger>
-            <span
-                class="inline-flex w-full items-center rounded-md border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-none md:max-w-[180px]"
+            <button
+                type="button"
+                class="inline-flex cursor-pointer items-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:outline-none"
             >
-                <Plus class="mr-2" />
+                <Plus class="mr-2 h-4 w-4" />
                 {{ title }}
-            </span>
+            </button>
         </template>
 
         <template #contentMain="{ form, title, submit }">
@@ -36,8 +37,8 @@ defineProps<{
                 :form="form"
                 @update:form="handleFormUpdate(form, $event)"
                 :title="title"
-                desc="Create new task for project efficiently"
-                button-text="Create task"
+                desc="Create a new task and assign it to a team member."
+                button-text="Create Task"
                 :submit="submit"
             />
         </template>

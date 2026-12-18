@@ -1,20 +1,10 @@
+import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-interface PageProps {
-    auth: {
-        can: Record<string, boolean>;
-        user: {
-            id: number;
-            name: string;
-            email: string;
-            roles: string[];
-        };
-    };
-}
-
 export default function usePermission() {
-    const can = computed(() => (usePage().props as unknown as PageProps).auth?.can || {});
+    const page = usePage<SharedData>();
+    const can = computed(() => page.props.auth?.can || {});
 
     const has = (permission: string): boolean => {
         return !!can.value[permission];

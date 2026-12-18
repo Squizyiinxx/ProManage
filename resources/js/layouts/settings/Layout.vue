@@ -2,8 +2,9 @@
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { type NavItem } from '@/types';
+import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -20,9 +21,17 @@ const sidebarNavItems: NavItem[] = [
     },
 ];
 
-const page = usePage();
+const page = usePage<SharedData>();
 
-const currentPath = page.props.ziggy?.location ? new URL(page.props.ziggy.location).pathname : '';
+const currentPath = computed(() => {
+    const location = page.props.ziggy?.location;
+    if (!location) return page.url.split('?')[0];
+    try {
+        return new URL(location).pathname;
+    } catch {
+        return page.url.split('?')[0];
+    }
+});
 </script>
 
 <template>

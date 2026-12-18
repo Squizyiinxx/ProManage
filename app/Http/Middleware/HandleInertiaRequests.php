@@ -2,10 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Inertia\Middleware;
-use Spatie\Permission\Models\Permission;
 use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
@@ -38,43 +39,52 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
-
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
-            'auth' => [
-                'user' => $request->user(),
-                'role' => $request->user()?->roles()->first(),
-                'can' => $this->getUserPermissions($request),
-            ],
-            'ziggy' => [
+            'supportEmail' => config('app.support_email'),
+            'canResetPassword' => fn () => Route::has('password.request') && PasswordResetLinkController::isEmailResetEnabled(),
+            'quote' => function () {
+                [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+
+                return ['message' => trim($message), 'author' => trim($author)];
+            },
+            'auth' => function () use ($request) {
+                $user = $request->user();
+                if ($user) {
+                    $user->loadMissing('roles');
+                }
+
+                return [
+                    'user' => $user,
+                    'role' => $user?->roles->first(),
+                    'can' => $this->getUserPermissions($request),
+                ];
+            },
+            'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            
+
             'flash' => [
-            'success' => fn () => $request->session()->get('success'),
-            'error' => fn () => $request->session()->get('error'),
-            'info' => fn () => $request->session()->get('info'),
-        ],
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+                'info' => fn () => $request->session()->get('info'),
+            ],
         ];
     }
 
-    /**
-     *
-     * @param  Request  $request
-     * @return array
-     */
     protected function getUserPermissions(Request $request): array
     {
         $user = $request->user();
-        if (!$user) return [];
+        if (! $user) {
+            return [];
+        }
+
         return $user->getAllPermissions()
             ->pluck('name')
-            ->mapWithKeys(fn($perm) => [$perm => true])
+            ->mapWithKeys(fn ($perm) => [$perm => true])
             ->toArray();
     }
 }

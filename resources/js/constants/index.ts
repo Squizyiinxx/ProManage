@@ -1,4 +1,10 @@
-import { Bell, ClipboardList, FileClock, MonitorSmartphone, Timer, Users2 } from 'lucide-vue-next';
+import { ClipboardList, FileClock, FileSpreadsheet, FolderKanban, MonitorSmartphone, Users2 } from 'lucide-vue-next';
+
+export const statusProject = [
+    { id: 'planned', name: 'Planned' },
+    { id: 'in_progress', name: 'In Progress' },
+    { id: 'completed', name: 'Completed' },
+];
 
 export const statusTask = [
     { id: 'pending', name: 'Pending' },
@@ -21,7 +27,7 @@ export const roleOptions = [
 
 export const is_activeOptions = [
     { id: 1, name: 'Active' },
-    { id: 0, name: 'InActive' },
+    { id: 0, name: 'Inactive' },
 ];
 
 export const priority = [
@@ -41,6 +47,7 @@ export const columnProject = Object.entries({
     created_at: 'Created At',
     updated_at: 'Updated At',
 });
+
 export const columnTask = Object.entries({
     title: 'Title',
     description: 'Description',
@@ -53,14 +60,15 @@ export const columnTask = Object.entries({
     created_at: 'Created At',
     updated_at: 'Updated At',
 });
+
 export const columnUser = Object.entries({
     name: 'Name',
     email: 'Email',
-    password: 'Password',
     is_active: 'Active',
     created_at: 'Created At',
     updated_at: 'Updated At',
 });
+
 export const columnClient = Object.entries({
     name: 'Client Name',
     email: 'Email',
@@ -74,39 +82,39 @@ export const columnClient = Object.entries({
 
 export const features = [
     {
-        title: ' Manajemen Proyek & Tugas Sederhanakan',
+        title: 'Manajemen Proyek & Tugas Terpadu',
         description:
-            'Kelola proyek dan tugas dengan mudah. Lacak kemajuan, setel batas waktu, dan prioritaskan pekerjaan untuk memastikan tim Anda tetap dalam jalur.',
+            'Kelola proyek dan tugas dengan mudah. Lacak kemajuan, atur tenggat waktu, dan prioritaskan pekerjaan agar tim tetap selaras',
         icon: ClipboardList,
         delay: 0,
     },
     {
-        title: 'Pelacakan Waktu yang Mudah',
-        description: 'Pelacakan waktu kerja Anda dengan mudah, setel interval waktu, dan pantau waktu yang dihabiskan untuk setiap proyek.',
-        icon: Timer,
+        title: 'Import & Export Excel',
+        description: 'Ekspor laporan proyek, tugas, klien, dan pengguna ke Excel atau impor data massal dengan validasi kolom otomatis',
+        icon: FileSpreadsheet,
         delay: 100,
     },
     {
         title: 'Manajemen Peran & Izin',
-        description: 'Sistem kontrol akses yang fleksibel. Definisikan peran dan izin berdasarkan struktur tim dan kebutuhan keamanan.',
+        description: 'Kontrol akses berbasis peran (RBAC) yang fleksibel untuk mengatur izin Admin, Manager, anggota tim, maupun peran kustom',
         icon: Users2,
         delay: 200,
     },
     {
-        title: 'Notifikasi Real-time',
-        description: 'Pembaruan instan pada aktivitas proyek, tugas baru, dan komentar. Jangan pernah melewatkan pembaruan penting lagi.',
-        icon: Bell,
+        title: 'Manajemen Klien & Lampiran PDF',
+        description: 'Simpan data klien, tautkan proyek terkait, dan kelola dokumen PDF proyek maupun tugas langsung di halaman detail',
+        icon: FolderKanban,
         delay: 300,
     },
     {
-        title: 'Antarmuka yang Interaktif',
-        description: 'Antarmuka modern dan intuitif yang dibangun dengan Vue + Inertia. Pengalaman pengguna yang halus dan responsif.',
+        title: 'Antarmuka Modern & Responsif',
+        description: 'Dibangun dengan Laravel, Inertia, dan Vue 3 dengan dukungan mode terang & gelap yang nyaman di desktop maupun mobile',
         icon: MonitorSmartphone,
         delay: 400,
     },
     {
-        title: 'Sistem Audit Trail',
-        description: 'Lacak setiap perubahan secara detail. Ketahui siapa yang mengubah apa dan kapan untuk akuntabilitas penuh.',
+        title: 'Sistem Audit Trail Lengkap',
+        description: 'Lacak setiap pembuatan, pembaruan, dan penghapusan data secara detail untuk transparansi dan akuntabilitas tim',
         icon: FileClock,
         delay: 500,
     },
@@ -159,7 +167,7 @@ export const pricingPlans = {
             { text: 'SLA guarantee', included: true },
             { text: 'Dedicated account manager', included: true },
         ],
-        ctaLink: '/contact-sales',
+        ctaLink: '#contact',
         ctaText: 'Hubungi Sales',
     },
 };

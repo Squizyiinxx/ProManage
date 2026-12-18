@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Client;
+use Illuminate\Database\Seeder;
 
 class clients extends Seeder
 {
@@ -13,13 +12,30 @@ class clients extends Seeder
      */
     public function run(): void
     {
-        Client::create([
-            'name' => 'Agus',
-            'email' => 'ms21@gmail.com',
-            'phone' => '081234567890',
-            'company' => 'PT Mitra Sejahtera',
-            'address' => 'Jl. Raya Pemorgraman No. 123, Jakarta',
-            'is_active' => true,
-        ]);
+        $clients = [
+            [
+                'email' => 'ms21@gmail.com',
+                'name' => 'Agus',
+                'phone' => '+62 812-3456-7890',
+                'company' => 'PT Mitra Sejahtera',
+                'address' => 'Jl. Raya Pemrograman No. 123, Jakarta',
+                'is_active' => true,
+            ],
+            [
+                'email' => 'contact@nusantaratech.co.id',
+                'name' => 'Rina Kusuma',
+                'phone' => '+62 811-9876-5432',
+                'company' => 'PT Nusantara Teknologi',
+                'address' => 'Jl. Jenderal Sudirman Kav. 45, Jakarta',
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($clients as $client) {
+            Client::firstOrCreate(
+                ['email' => $client['email']],
+                $client
+            );
+        }
     }
 }

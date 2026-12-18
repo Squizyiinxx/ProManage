@@ -11,16 +11,15 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-import { defaultNavItems, navItemsByRole } from '@/constants/sideNav';
-import { RoleProps, SharedData } from '@/types';
-import { usePage } from '@inertiajs/vue3';
+import usePermission from '@/composables/usePermission';
+import { navItems } from '@/constants/sideNav';
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-const page = usePage<SharedData>();
-const role = page.props.auth.role as RoleProps;
+const { has } = usePermission();
 const { state } = useSidebar();
 
-const mainNavItems = computed(() => navItemsByRole[role.name ?? 'tim'] || defaultNavItems);
+const mainNavItems = computed(() => navItems.filter((item) => !item.permission || has(item.permission)));
 const logo = computed(() => (state.value === 'collapsed' ? '/assets/logoPro.png' : '/assets/logo.webp'));
 </script>
 <template>
@@ -28,8 +27,10 @@ const logo = computed(() => (state.value === 'collapsed' ? '/assets/logoPro.png'
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg" as-child class="h-20">
-                        <img :src="logo" class="w-full object-cover" alt="Promanage Logo" />
+                    <SidebarMenuButton size="lg" as-child class="h-16">
+                        <Link :href="route('dashboard')" class="flex items-center justify-center">
+                            <img :src="logo" class="max-h-12 w-full object-contain" alt="ProManage Logo" />
+                        </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>

@@ -3,11 +3,14 @@ import { useFilterSync } from '@/composables/useFilterProject';
 import { columnClient, presets } from '@/constants';
 import { useClientStore } from '@/stores/ClientStore';
 import { storeToRefs } from 'pinia';
+import { computed } from 'vue';
 import TableFilter from '../table/TableFilter.vue';
 
 const store = useClientStore();
 const { search, showTrashed, showFilters, datePreset } = storeToRefs(store);
 useFilterSync([search, showTrashed], store.updateFilters);
+
+const activeFilterCount = computed(() => Number(Boolean(datePreset.value)) + Number(showTrashed.value));
 </script>
 
 <template>
@@ -15,6 +18,8 @@ useFilterSync([search, showTrashed], store.updateFilters);
         v-model:search="search"
         v-model:showTrashed="showTrashed"
         :showFilters="showFilters"
+        :active-filter-count="activeFilterCount"
+        trashed-label="Show deleted clients"
         :toggleFilters="store.toggleFilters"
         :resetFilters="store.resetFilters"
         routeNameImport="clients.import"
@@ -26,6 +31,7 @@ useFilterSync([search, showTrashed], store.updateFilters);
                 <button
                     v-for="preset in presets"
                     :key="preset.key"
+                    type="button"
                     @click="
                         () => {
                             store.datePreset = preset.key;
@@ -33,8 +39,10 @@ useFilterSync([search, showTrashed], store.updateFilters);
                         }
                     "
                     :class="[
-                        'cursor-pointer rounded-md px-3 py-1 text-sm transition-colors duration-300',
-                        datePreset === preset.key ? 'bg-primary text-white' : 'bg-slate-200 text-gray-700 hover:bg-slate-300',
+                        'cursor-pointer rounded-md px-3 py-1 text-sm font-medium transition-colors',
+                        datePreset === preset.key
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-background text-foreground border-border hover:bg-muted border',
                     ]"
                 >
                     {{ preset.label }}

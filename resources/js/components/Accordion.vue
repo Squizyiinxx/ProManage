@@ -23,7 +23,7 @@ defineProps<{
                 >
                     <AccordionHeader class="flex">
                         <AccordionTrigger
-                            class="text-foreground shadow-priamary bg-secondary group flex h-[45px] flex-1 cursor-pointer items-center justify-between px-5 text-sm leading-none outline-none"
+                            class="text-foreground shadow-primary bg-secondary group flex h-[45px] flex-1 cursor-pointer items-center justify-between px-5 text-sm leading-none outline-none"
                         >
                             <span class="text-lg font-semibold capitalize">{{ item.name }}</span>
                             <ChevronDown

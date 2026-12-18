@@ -82,6 +82,10 @@ const submit = () => {
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                     Log in
                 </Button>
+
+                <p v-if="!canResetPassword" class="text-muted-foreground text-center text-xs">
+                    Forgot your password? Contact your administrator to reset it.
+                </p>
             </div>
 
             <div class="text-muted-foreground text-center text-sm">

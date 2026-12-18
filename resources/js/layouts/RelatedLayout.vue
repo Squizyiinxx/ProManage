@@ -21,8 +21,8 @@ defineProps<{
             <div class="mb-6 space-y-3">
                 <slot name="main" />
                 <div class="flex w-full items-center justify-end">
-                    <Link v-if="data?.length === 3" :href="viewAllRoute" class="text-primary flex items-center gap-x-2"
-                        >View All <ArrowRightIcon class="h-5 w-5" />
+                    <Link v-if="(data?.length ?? 0) >= 3" :href="viewAllRoute" class="text-primary flex items-center gap-x-2 hover:underline">
+                        View All <ArrowRightIcon class="h-5 w-5" />
                     </Link>
                 </div>
             </div>

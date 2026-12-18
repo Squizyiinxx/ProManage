@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
-import { LoaderCircle } from 'lucide-vue-next';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Info, LoaderCircle } from 'lucide-vue-next';
 
 defineProps<{
     status?: string;
+    canResetPassword: boolean;
 }>();
 
 const form = useForm({
@@ -22,14 +23,33 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthLayout title="Forgot password" description="Enter your email to receive a password reset link">
+    <AuthLayout
+        title="Forgot password"
+        :description="
+            canResetPassword ? 'Enter your email to receive a password reset link' : 'Email password reset is unavailable for this workspace'
+        "
+    >
         <Head title="Forgot password" />
 
         <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
             {{ status }}
         </div>
 
-        <div class="space-y-6">
+        <div v-if="!canResetPassword" class="space-y-6">
+            <div class="border-border bg-muted/50 text-muted-foreground flex items-start gap-3 rounded-lg border p-4 text-sm leading-relaxed">
+                <Info class="text-primary mt-0.5 h-5 w-5 shrink-0" />
+                <p>
+                    Self-service password reset via email is disabled because outbound mail is not configured. Please contact your administrator to
+                    reset your password.
+                </p>
+            </div>
+
+            <Button as-child class="w-full">
+                <Link :href="route('login')">Return to log in</Link>
+            </Button>
+        </div>
+
+        <div v-else class="space-y-6">
             <form @submit.prevent="submit">
                 <div class="grid gap-2">
                     <Label for="email">Email address</Label>

@@ -3,7 +3,7 @@ import DialogLayout from '@/layouts/DialogLayout.vue';
 import { handleFormUpdate } from '@/lib/utils';
 import { useForm } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
-import FormClient from './FormUser.vue';
+import FormUser from './FormUser.vue';
 
 const form = useForm({
     name: '',
@@ -20,23 +20,24 @@ defineProps<{
 </script>
 
 <template>
-    <DialogLayout :title="title" route-name="register" :form="form">
+    <DialogLayout :title="title" route-name="user.store" :form="form">
         <template #trigger>
-            <span
-                class="inline-flex w-full items-center rounded-md border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:outline-none md:max-w-[180px]"
+            <button
+                type="button"
+                class="inline-flex cursor-pointer items-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:outline-none"
             >
-                <Plus class="mr-2" />
+                <Plus class="mr-2 h-4 w-4" />
                 {{ title }}
-            </span>
+            </button>
         </template>
 
         <template #contentMain="{ form, title, submit }">
-            <FormClient
+            <FormUser
                 :form="form"
                 @update:form="handleFormUpdate(form, $event)"
                 :title="title"
-                desc="Create an Account"
-                button-text="Create account"
+                desc="Create a new user account and assign a role."
+                button-text="Create User"
                 :submit="submit"
             />
         </template>

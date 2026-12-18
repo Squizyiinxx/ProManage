@@ -5,22 +5,23 @@ import TableAudit from '@/components/TableAudit.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem, Client } from '@/types';
 import { Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
-const breadcrumbs: BreadcrumbItem[] = [
+const props = defineProps<{
+    client: Client;
+    auditTrail: any[];
+}>();
+
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     {
         title: 'Clients',
         href: '/clients',
     },
     {
-        title: 'Client Details',
-        href: '/clients/show',
+        title: props.client.name,
+        href: route('clients.show', props.client.id),
     },
-];
-
-defineProps<{
-    client: Client;
-    auditTrail: any;
-}>();
+]);
 </script>
 
 <template>
@@ -28,7 +29,7 @@ defineProps<{
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="container mx-auto space-y-6 px-4 py-6 md:px-8">
             <div class="mb-6 flex items-center justify-between">
-                <h1 class="text-primary text-2xl font-bold">Client Details</h1>
+                <h1 class="text-primary text-2xl font-bold">{{ client.name }}</h1>
             </div>
             <div class="grid w-full grid-cols-1 gap-6 lg:grid-cols-3">
                 <ClientInfo :client="client" title="Client Info" class="lg:col-span-2" />

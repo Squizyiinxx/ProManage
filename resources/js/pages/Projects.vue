@@ -6,32 +6,32 @@ import PaginationTable from '@/components/table/PaginationTable.vue';
 import usePermission from '@/composables/usePermission';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { useProjectStore } from '@/stores/projectStore';
-import { Client, RoleProps, User } from '@/types';
+import { BreadcrumbItem, Client, ExportFile, RoleProps, User } from '@/types';
 import { FiltersProject, Pagination } from '@/types/project';
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowRight, DownloadCloud } from 'lucide-vue-next';
-import { onMounted, watch } from 'vue';
+import { watch } from 'vue';
 
 interface Props {
     projects: Pagination;
     filters: FiltersProject;
     clients: Client[];
     managers: User<RoleProps>[];
-    file: {
-        id: string;
-    };
+    file?: ExportFile | null;
 }
 
 const props = defineProps<Props>();
 const store = useProjectStore();
 const { has } = usePermission();
 
-onMounted(() => {
-    store.setProjects(props.projects);
-    store.setFilters(props.filters);
-    store.setClient(props.clients);
-    store.setManager(props.managers);
-});
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'Projects',
+        href: '/projects',
+    },
+];
+
+store.setFilters(props.filters ?? {});
 
 watch(
     () => props.projects,
@@ -40,42 +40,60 @@ watch(
     },
     { immediate: true },
 );
+
+watch(
+    () => props.clients,
+    (newClients) => {
+        store.setClient(newClients);
+    },
+    { immediate: true },
+);
+
+watch(
+    () => props.managers,
+    (newManagers) => {
+        store.setManager(newManagers);
+    },
+    { immediate: true },
+);
 </script>
 
 <template>
     <Head title="Projects" />
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <div class="container mx-auto p-4 md:p-8">
-            <div class="mb-8 flex flex-col items-center justify-between gap-5 md:flex-row">
-                <div class="text-center md:text-left">
+            <div class="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+                <div>
                     <h1 class="text-primary text-2xl font-bold">Projects</h1>
-                    <p class="text-foreground mt-1 text-sm">Manage and track your ongoing projects</p>
+                    <p class="text-muted-foreground mt-1 text-sm">Manage and track your ongoing projects</p>
                 </div>
                 <CreateProject v-if="has('project.create')" title="New Project" />
             </div>
-            <div class="my-3 flex items-center justify-end">
+
+            <div v-if="has('audit.view')" class="my-3 flex items-center justify-end">
                 <Link
                     :href="route('projects.history')"
-                    class="text-primary group flex items-center gap-x-2 hover:underline"
-                    aria-label="Back to dashboard"
+                    class="text-primary group flex items-center gap-x-2 text-sm font-medium hover:underline"
+                    aria-label="View project history"
                 >
                     View History
-                    <ArrowRight class="h-4 w-4 duration-500 ease-in-out group-hover:translate-x-1.5" />
+                    <ArrowRight class="h-4 w-4 duration-300 ease-in-out group-hover:translate-x-1" />
                 </Link>
             </div>
+
             <ProjectFilters />
             <ProjectTable :access="has" />
-            <div class="my-6 flex items-center justify-between">
-                <div class="min-w-0">
-                    <PaginationTable :pagination="store.projects" />
+
+            <div class="my-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                    <PaginationTable :pagination="store.projects" :only="['projects', 'filters']" />
                 </div>
-                <div class="ml-auto">
+                <div v-if="file" class="ml-auto">
                     <a
-                        v-if="file"
                         target="_blank"
-                        rel="noopener"
+                        rel="noopener noreferrer"
                         :href="route('download.export', file.id)"
-                        class="bg-primary-foreground text-primary hover:bg-accent flex cursor-pointer items-center rounded-lg px-4 py-2 shadow-lg transition-colors duration-300 ease-in-out"
+                        class="bg-card text-primary border-border hover:bg-accent inline-flex cursor-pointer items-center rounded-lg border px-4 py-2 text-sm font-medium shadow-sm transition-colors"
                     >
                         <DownloadCloud class="mr-2 h-4 w-4" /> Download Export
                     </a>

@@ -2,43 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Client;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
-use Spatie\Activitylog\Models\Activity;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
 use App\Jobs\ExportJob;
 use App\Jobs\ImportJob;
+use App\Models\Client;
+use App\Models\CustomActivity;
 use App\Models\ExportHistory;
+use App\Services\ExcelImportValidator;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use App\Imports\DynamicImport;
-use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+use Throwable;
 
 class ClientController extends Controller
 {
-
     /**
      * Display a listing of clients with filters and sorting.
-     *
-     * @param Request $request
-     * @return Response
      */
     public function index(Request $request): Response
     {
         $query = Client::query()
-            ->with(['projects' => function ($query) {
-                $query->withTrashed()
-                    ->select(['id', 'name','client_id','manager_id','status', 'deleted_at']);
-            }])
+            ->select(['id', 'name', 'email', 'phone', 'company', 'address', 'is_active', 'created_at', 'deleted_at'])
             ->when($request->filled('search'), function ($query) use ($request) {
-                $search = '%' . $request->input('search') . '%';
+                $search = '%'.$request->input('search').'%';
+
                 return $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', $search)
-                      ->orWhere('company', 'like', $search)
-                      ->orWhere('email', 'like', $search)
-                      ->orWhere('phone', 'like', $search);
+                    $q->whereLike('name', $search)
+                        ->orWhereLike('company', $search)
+                        ->orWhereLike('email', $search)
+                        ->orWhereLike('phone', $search);
                 });
             })
             ->when($request->boolean('trashed'), function ($query) {
@@ -47,134 +42,125 @@ class ClientController extends Controller
             ->when($request->filled('datePreset'), function ($query) use ($request) {
                 switch ($request->input('datePreset')) {
                     case 'today':
-                        $query->whereDate('created_at', now()->toDateString());
+                        $query->whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()]);
                         break;
                     case 'month':
-                        $query->whereMonth('created_at', now()->month)
-                              ->whereYear('created_at', now()->year);
+                        $query->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()]);
                         break;
                     case 'year':
-                        $query->whereYear('created_at', now()->year);
+                        $query->whereBetween('created_at', [now()->startOfYear(), now()->endOfYear()]);
                         break;
                 }
             });
-            $allowedSortFields = ['name', 'created_at'];
-        $sortBy = in_array($request->input('sortBy'), $allowedSortFields)
+
+        $allowedSortFields = ['name', 'company', 'created_at', 'is_active'];
+        $sortBy = in_array($request->input('sortBy'), $allowedSortFields, true)
             ? $request->input('sortBy')
             : 'name';
 
-        $sortOrder = in_array(strtolower($request->input('sortOrder')), ['asc', 'desc'])
-            ? strtolower($request->input('sortOrder'))
+        $sortOrderInput = strtolower((string) $request->input('sortOrder', 'asc'));
+        $sortOrder = in_array($sortOrderInput, ['asc', 'desc'], true)
+            ? $sortOrderInput
             : 'asc';
 
         $clients = $query->orderBy($sortBy, $sortOrder)
             ->paginate(10)
             ->withQueryString();
 
-            $export = ExportHistory::where('user_id', auth()->id())->select(['id'])->latest()->first(); 
-
         return inertia('Clients', [
             'clients' => $clients,
-            'file' => $export,
-            'filters' => $request->only(['search', 'sortBy', 'sortOrder', 'trashed']),
+            'file' => fn () => ExportHistory::where('user_id', auth()->id())
+                ->where('type', 'clients')
+                ->where('status', 'completed')
+                ->latest()
+                ->first(['id', 'file_path', 'created_at']),
+            'filters' => $request->only(['search', 'sortBy', 'sortOrder', 'trashed', 'datePreset']),
         ]);
     }
 
     /**
      * Store a newly created client.
-     *
-     * @param Request $request
-     * @return RedirectResponse
      */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
+            'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
+                'string',
+                'lowercase',
                 'email:rfc',
-                'unique:clients,email',
                 'max:255',
-                'string'
+                'unique:clients,email',
             ],
             'phone' => [
                 'required',
                 'string',
-                'max:15',
-                'regex:/^[0-9\-]+$/',
-                'min:10'
+                'min:8',
+                'max:25',
+                'regex:/^[0-9+\-\s()]+$/',
             ],
-            'company' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'address' => [
-                'required',
-                'string',
-                'max:500',
-                'min:10'
-            ],
-        ], [
-            'name.regex' => 'The name field should only contain letters and spaces.',
-            'phone.regex' => 'The phone number format is invalid.',
-            'phone.min' => 'The phone number must be at least 10 digits.',
-            'email.email' => 'Please provide a valid email address.',
-            'company.unique' => 'This company is already registered in our system.',
-            'address.min' => 'The address must be at least 10 characters long.'
+            'company' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string', 'min:5', 'max:500'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        try {
-            $validated['phone'] = $this->formatPhoneNumber($validated['phone']);
+        $validated['phone'] = $this->formatPhoneNumber($validated['phone']);
+        $validated['is_active'] = $request->boolean('is_active', true);
 
-            Client::create($validated);
-            return redirect()
-                ->route('clients')
-                ->with('success', 'Client created successfully.');
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', 'Failed to create client. Please try again.');
-        }
+        Client::create($validated);
+
+        return redirect()
+            ->route('clients')
+            ->with('success', 'Client created successfully.');
     }
 
     public function auditTrail(Request $request): Response
     {
-        $activities = Activity::with(['causer', 'subject'])
-        ->where('subject_type', Client::class)
-        ->latest()
-        ->paginate(10)
-        ->through(function ($activity) {
-            return [
-                'event' => ucfirst($activity->description),
-                'user' => optional($activity->causer)->name ?? 'System',
-                'description' => $activity->properties['note']
-                    ?? optional($activity->subject)->name
-                    ?? '-',
-                'date' => $activity->created_at->format('Y-m-d H:i:s'),
-            ];
-        })
-        ->withQueryString();
+        $activities = CustomActivity::with(['causer:id,name', 'subject'])
+            ->where(function ($query) {
+                $query->where('subject_type', Client::class)
+                    ->orWhereIn('log_name', ['Client', 'clients']);
+            })
+            ->latest()
+            ->paginate(10)
+            ->through(function ($activity) {
+                return [
+                    'event' => ucfirst(str_replace('_', ' ', (string) $activity->description)),
+                    'user' => optional($activity->causer)->name ?? 'System',
+                    'description' => $activity->properties['note']
+                        ?? optional($activity->subject)->name
+                        ?? '-',
+                    'date' => $activity->created_at->format('Y-m-d H:i:s'),
+                ];
+            })
+            ->withQueryString();
 
         return Inertia::render('Client/History', [
             'auditTrail' => $activities,
         ]);
     }
 
-    public function show($id): Response
+    public function show(string $id): Response
     {
-        $client = Client::with(['projects'])->findOrFail($id);
+        $client = Client::with([
+            'projects' => fn ($q) => $q->select(['id', 'client_id', 'name', 'status', 'created_at'])
+                ->latest()
+                ->limit(10),
+        ])->findOrFail($id);
 
-        $activities = Activity::forSubject($client)
-            ->with('causer')
-            ->orderBy('created_at', 'asc')
+        $activities = CustomActivity::forSubject($client)
+            ->with('causer:id,name')
+            ->latest()
+            ->limit(50)
             ->get()
+            ->reverse()
+            ->values()
             ->map(function ($activity) {
                 $props = $activity->properties->toArray();
 
                 return [
-                    'event' => ucfirst($activity->event),
+                    'event' => ucfirst((string) $activity->event),
                     'user' => $activity->causer?->name ?? 'System',
                     'date' => $activity->created_at->toDayDateTimeString(),
                     'description' => $activity->description,
@@ -193,165 +179,190 @@ class ClientController extends Controller
 
     /**
      * Update the specified client.
-     *
-     * @param Request $request
-     * @param Client $client
-     * @return RedirectResponse
      */
-    public function update(Request $request,$id): RedirectResponse
+    public function update(Request $request, string $id): RedirectResponse
     {
         $client = Client::findOrFail($id);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:clients,email,' . $client->id],
-            'phone' => ['required', 'string', 'max:15'],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email:rfc',
+                'max:255',
+                Rule::unique('clients', 'email')->ignore($client->id),
+            ],
+            'phone' => [
+                'required',
+                'string',
+                'min:8',
+                'max:25',
+                'regex:/^[0-9+\-\s()]+$/',
+            ],
             'company' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string', 'max:500'],
+            'address' => ['required', 'string', 'min:5', 'max:500'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
-        try {
-            $validated['phone'] = $this->formatPhoneNumber($validated['phone']);
-            $client->update($validated);
-            return redirect()
-                ->route('clients')
-                ->with('success', 'Client updated successfully.');
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', 'Failed to update client. Please try again.');
+
+        $validated['phone'] = $this->formatPhoneNumber($validated['phone']);
+        if ($request->has('is_active')) {
+            $validated['is_active'] = $request->boolean('is_active');
         }
+
+        $client->update($validated);
+
+        return redirect()
+            ->route('clients')
+            ->with('success', 'Client updated successfully.');
     }
 
     /**
      * Soft delete the specified client.
-     *
-     * @param Client $client
-     * @return RedirectResponse
      */
-    public function destroy($id) : RedirectResponse
+    public function destroy(string $id): RedirectResponse
     {
         $client = Client::withTrashed()->findOrFail($id);
 
         if ($client->trashed()) {
-            return redirect()->route('clients')->with('error', 'Project already deleted.');
+            return redirect()->route('clients')->with('error', 'Client already deleted.');
         }
-        $client->delete();
-        return redirect()->route('clients')->with('success', 'Project deleted successfully.');
 
+        $client->delete();
+
+        return redirect()->route('clients')->with('success', 'Client deleted successfully.');
     }
 
     /**
      * Restore a soft-deleted client.
-     *
-     * @param int $id
-     * @return RedirectResponse
      */
-    public function restore(int $id): RedirectResponse
+    public function restore(string $id): RedirectResponse
     {
-        try {
-            $client = Client::withTrashed()->findOrFail($id);
-            $client->restore();
+        $client = Client::onlyTrashed()->findOrFail($id);
+        $client->restore();
 
-            return redirect()
-                ->route('clients')
-                ->with('success', 'Client restored successfully.');
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->with('error', 'Failed to restore client. Please try again.');
-        }
+        return redirect()
+            ->route('clients')
+            ->with('success', 'Client restored successfully.');
     }
 
     /**
      * Force delete the client permanently.
-     *
-     * @param int $id
-     * @return RedirectResponse
      */
-    public function forceDelete(int $id): RedirectResponse
+    public function forceDelete(string $id): RedirectResponse
     {
-        try {
-            $client = Client::withTrashed()->findOrFail($id);
-            if ($client->projects()->withTrashed()->exists()) {
-                return redirect()
-                    ->back()
-                    ->with('error', 'Cannot permanently delete client with project history.');
-            }
-
-            $client->forceDelete();
-
-            return redirect()
-                ->route('clients.index')
-                ->with('success', 'Client permanently deleted.');
-        } catch (\Exception $e) {
+        $client = Client::withTrashed()->findOrFail($id);
+        if ($client->projects()->withTrashed()->exists()) {
             return redirect()
                 ->back()
-                ->with('error', 'Failed to permanently delete client. Please try again.');
+                ->with('error', 'Cannot permanently delete client with project history.');
         }
+
+        $client->forceDelete();
+
+        return redirect()
+            ->route('clients')
+            ->with('success', 'Client permanently deleted.');
     }
 
     /**
      * Format phone number to standard format.
-     *
-     * @param string $phone
-     * @return string
      */
     private function formatPhoneNumber(string $phone): string
     {
-        $phone = preg_replace('/[^0-9]/', '', $phone);
-        $phone = ltrim($phone, '0');
-        $phone = preg_replace('/^62/', '', $phone);
-        if (strlen($phone) > 3) {
-            $phone = substr($phone, 0, 3) . '-' . substr($phone, 3);
-            if (strlen($phone) > 7) {
-                $phone = substr($phone, 0, 7) . '-' . substr($phone, 7);
-            }
+        $digits = preg_replace('/[^0-9]/', '', $phone) ?? '';
+        if (str_starts_with($digits, '62')) {
+            $digits = substr($digits, 2);
+        }
+        $digits = ltrim($digits, '0');
+
+        if (strlen($digits) < 8 || strlen($digits) > 15) {
+            throw ValidationException::withMessages([
+                'phone' => 'The phone number must contain between 8 and 15 digits.',
+            ]);
         }
 
-        return '+62 ' . $phone;
+        if (strlen($digits) > 7) {
+            $formatted = substr($digits, 0, 3).'-'.substr($digits, 3, 4).'-'.substr($digits, 7);
+        } elseif (strlen($digits) > 3) {
+            $formatted = substr($digits, 0, 3).'-'.substr($digits, 3);
+        } else {
+            $formatted = $digits;
+        }
+
+        return '+62 '.$formatted;
     }
 
-
-    public function export(Request $request)
+    public function export(Request $request): RedirectResponse
     {
-        $fields = $request->input('fields', ['name', 'email', 'phone', 'company', 'address', 'is_active', 'created_at', 'updated_at']);
-        $filename = 'clients' . now()->format('Ymd_His') . '_' . Str::random(5) . '.xlsx';
-        $file_path = "exports/{$filename}";
+        $allowedFields = ['name', 'email', 'phone', 'company', 'address', 'is_active', 'created_at', 'updated_at'];
 
-        ExportJob::dispatch(Client::class, $fields, $file_path);
-        ExportHistory::create([
-            'user_id' => auth()->id(),
-            'file_path' => $file_path,
+        $validated = $request->validate([
+            'fields' => ['sometimes', 'array', 'min:1'],
+            'fields.*' => ['string', Rule::in($allowedFields)],
         ]);
-    
-        activity()
+
+        $fields = $validated['fields'] ?? $allowedFields;
+        $filename = 'clients_'.now()->format('Ymd_His').'_'.Str::random(5).'.xlsx';
+        $filePath = "exports/{$filename}";
+
+        $history = ExportHistory::create([
+            'user_id' => auth()->id(),
+            'type' => 'clients',
+            'file_path' => $filePath,
+            'status' => 'pending',
+        ]);
+
+        try {
+            ExportJob::dispatchSync(Client::class, $fields, $filePath, $history->id);
+        } catch (Throwable $e) {
+            return back()->with('error', 'Failed to export clients. Please try again.');
+        }
+
+        activity('Client')
             ->causedBy(auth()->user())
             ->withProperties([
+                'note' => "Exported clients ({$filename})",
                 'fields' => $fields,
-                'file_path' => $file_path,
+                'file_path' => $filePath,
             ])
-            ->log('Did Export Project');
-    
-        return back()->with('success', 'Project exporting process');
+            ->log('Exported Clients');
+
+        return back()->with('success', 'Clients exported successfully. Click Download Export to save the file.');
     }
 
-    public function importExcel(Request $request)
+    public function importExcel(Request $request, ExcelImportValidator $validator): RedirectResponse
     {
-        $request->validate([
-            'file' => 'required|file|mimes:xlsx,csv',
-        ]);
-        $fields   = ['name', 'email', 'phone', 'company', 'address', 'is_active', 'created_at', 'updated_at'];
-        $rows = Excel::toCollection(new DynamicImport(Client::class, $fields), $request->file('file'));
-        foreach ($rows as $row) {
-            foreach ($fields as $field) {
-                if (empty($row[$field])) {
-                    return to_route('clients')->with('error', "Missing data in column {$field}");
-                }
-            }
+        $file = $validator->validateUpload($request);
+
+        $requiredFields = ['name', 'email'];
+        $optionalFields = ['phone', 'company', 'address', 'is_active'];
+        $fields = array_merge($requiredFields, $optionalFields);
+
+        $sheet = $validator->readFirstSheet($file);
+        $error = $validator->validateRows($sheet, $requiredFields, [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:clients,email'],
+            'phone' => ['nullable', 'max:25'],
+            'company' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+        ], 'email');
+
+        if ($error !== null) {
+            return to_route('clients')->with('error', $error);
         }
-        $filePath = $request->file('file')->store('imports', 'public');
-        ImportJob::dispatch(Client::class, $fields, $filePath);
-    
-        return to_route('clients')->with('success', 'Task Import process');
+
+        $filePath = $file->store('imports', 'local');
+
+        try {
+            ImportJob::dispatchSync(Client::class, $fields, $filePath, [
+                'is_active' => true,
+            ]);
+        } catch (Throwable $e) {
+            return to_route('clients')->with('error', 'Failed to import clients: '.$e->getMessage());
+        }
+
+        return to_route('clients')->with('success', 'Clients imported successfully.');
     }
 }

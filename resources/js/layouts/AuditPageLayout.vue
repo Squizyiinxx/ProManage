@@ -13,7 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head :title="`${title} Histroy`" />
+    <Head :title="`${title} History`" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="container mx-auto space-y-6 px-4 py-6 md:px-8">
             <div class="mb-6 flex items-center justify-between">

@@ -39,7 +39,7 @@ onMounted(() => {
                     :animate="isPricingVisible"
                     :delay="200"
                     :is-recommended="true"
-                    class="z-10 scale-105 shadow-md"
+                    class="z-10 shadow-md md:scale-105"
                 />
 
                 <PricingCard

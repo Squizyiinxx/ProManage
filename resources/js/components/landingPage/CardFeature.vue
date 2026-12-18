@@ -15,6 +15,6 @@ defineProps<{
             <slot name="icon" />
         </div>
         <h3 class="mb-2 text-xl font-semibold">{{ title }}</h3>
-        <p class="text-muted-foreground">{{ description }}.</p>
+        <p class="text-muted-foreground">{{ description }}</p>
     </div>
 </template>

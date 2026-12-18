@@ -1,10 +1,10 @@
 import { useFilterHandler } from '@/composables/useFilterProject';
+import { getStatusMeta } from '@/lib/utils';
 import { Client, RoleProps, SortOrder, User } from '@/types';
-import { FiltersClient } from '@/types/client';
-import { Pagination, SortFieldProject, StatusKey } from '@/types/project';
+import { FiltersProject, Pagination, SortFieldProject, StatusKey } from '@/types/project';
 import { defineStore } from 'pinia';
 
-const doFilter = useFilterHandler('projects');
+const doFilter = useFilterHandler('projects', 300, ['projects', 'filters']);
 
 export const useProjectStore = defineStore('projects', {
     state: () => ({
@@ -17,30 +17,16 @@ export const useProjectStore = defineStore('projects', {
         sortOrder: 'asc' as SortOrder,
         showTrashed: false,
         showFilters: false,
-        statusClasses: {
-            planned: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-            pending: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-            in_progress: 'bg-blue-100 text-blue-800 border-blue-200',
-            completed: 'bg-green-100 text-green-800 border-green-200',
-        },
         statusLabels: {
             planned: 'Planned',
-            pending: 'Pending',
             in_progress: 'In Progress',
             completed: 'Completed',
-        },
+        } as Record<StatusKey, string>,
     }),
 
     getters: {
-        getStatusClass:
-            (state) =>
-            (status: StatusKey): string =>
-                state.statusClasses[status] || 'bg-gray-100 text-gray-800 border-gray-200',
-
-        getStatusLabel:
-            (state) =>
-            (status: StatusKey): string =>
-                state.statusLabels[status] || status,
+        getStatusClass: () => (status: string) => getStatusMeta(status).class,
+        getStatusLabel: () => (status: string) => getStatusMeta(status).label,
     },
 
     actions: {
@@ -53,22 +39,15 @@ export const useProjectStore = defineStore('projects', {
         setClient(client: Client[]) {
             this.client = client;
         },
-        setFilters(filters: FiltersClient) {
+        setFilters(filters: FiltersProject) {
             this.search = filters.search || '';
-            this.sortBy = filters.sortBy || 'name';
-            this.sortOrder = filters.sortOrder || 'asc';
+            this.status = filters.status && ['planned', 'in_progress', 'completed'].includes(filters.status) ? filters.status : '';
+            this.sortBy =
+                filters.sortBy && ['name', 'created_at', 'started_at', 'deadline', 'status'].includes(filters.sortBy)
+                    ? (filters.sortBy as SortFieldProject)
+                    : 'name';
+            this.sortOrder = filters.sortOrder && ['asc', 'desc'].includes(filters.sortOrder) ? filters.sortOrder : 'asc';
             this.showTrashed = String(filters.trashed) === '1' || filters.trashed === true;
-            if (this.sortBy && !['name', 'created_at', 'status'].includes(this.sortBy)) {
-                this.sortBy = 'name';
-            }
-
-            if (this.sortOrder && !['asc', 'desc'].includes(this.sortOrder)) {
-                this.sortOrder = 'asc';
-            }
-
-            if (this.status && !['pending', 'planned', 'in_progress', 'completed'].includes(this.status)) {
-                this.status = '';
-            }
         },
 
         toggleSort(column: SortFieldProject) {
@@ -82,11 +61,7 @@ export const useProjectStore = defineStore('projects', {
         },
 
         setStatusFilter(key: StatusKey | '') {
-            if (this.status === key) {
-                this.status = '';
-            } else {
-                this.status = key;
-            }
+            this.status = this.status === key ? '' : key;
             this.updateFilters();
         },
 

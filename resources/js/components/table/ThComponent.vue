@@ -15,7 +15,12 @@ defineProps<{
 <template>
     <th
         @click="onClick"
-        :class="cn(['px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase transition-all select-none', classProps])"
+        :class="
+            cn([
+                'text-muted-foreground px-6 py-3 text-left text-xs font-medium tracking-wider uppercase transition-colors select-none',
+                classProps,
+            ])
+        "
     >
         <div class="flex items-center gap-1">
             <span>{{ title }}</span>

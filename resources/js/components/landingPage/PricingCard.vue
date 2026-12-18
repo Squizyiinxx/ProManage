@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { CheckIcon, XIcon } from 'lucide-vue-next';
 
 defineProps({
@@ -58,6 +59,7 @@ defineProps({
 
         <div class="bg-muted p-6">
             <a
+                v-if="plan.ctaLink.startsWith('#') || plan.ctaLink.startsWith('http')"
                 :href="plan.ctaLink"
                 class="block w-full rounded-md px-4 py-2 text-center font-medium transition-colors duration-200"
                 :class="[
@@ -68,6 +70,18 @@ defineProps({
             >
                 {{ plan.ctaText }}
             </a>
+            <Link
+                v-else
+                :href="plan.ctaLink"
+                class="block w-full rounded-md px-4 py-2 text-center font-medium transition-colors duration-200"
+                :class="[
+                    plan.isPrimary
+                        ? 'bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent'
+                        : 'border-border bg-card text-foreground hover:bg-muted border',
+                ]"
+            >
+                {{ plan.ctaText }}
+            </Link>
         </div>
     </div>
 </template>

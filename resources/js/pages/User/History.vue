@@ -19,5 +19,5 @@ const breadcrumbs: BreadcrumbItem[] = [
 </script>
 
 <template>
-    <AuditPageLayout :breadcrumbs="breadcrumbs" title="Projects" :audit-trail="auditTrail" />
+    <AuditPageLayout :breadcrumbs="breadcrumbs" title="Users" :audit-trail="auditTrail" />
 </template>

@@ -13,11 +13,9 @@ const props = defineProps<{
 
 <template>
     <div
-        :class="
-            `bg-card border-border rounded-lg border p-6 shadow-sm transition-opacity duration-1000 ease-in-out ` +
-            (isTestimonialVisible ? `animate-fadeIn opacity-100` : `opacity-0`) +
-            `delay-[${props.delay}ms]`
-        "
+        class="bg-card border-border rounded-lg border p-6 shadow-sm transition-opacity duration-700 ease-in-out"
+        :class="isTestimonialVisible ? 'animate-fadeIn opacity-100' : 'opacity-0'"
+        :style="{ animationDelay: `${props.delay}ms` }"
     >
         <div class="mb-4 flex items-center">
             <img
@@ -31,10 +29,12 @@ const props = defineProps<{
             </div>
         </div>
 
-        <div class="mb-4 flex text-yellow-400">
-            <span v-for="index in props.stars" :key="index" class="text-yellow-400">
-                <Star class="h-6 w-6" />
-            </span>
+        <div class="mb-4 flex gap-1" :aria-label="`${props.stars} out of 5 stars`">
+            <Star
+                v-for="index in 5"
+                :key="index"
+                :class="['h-5 w-5', index <= props.stars ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30']"
+            />
         </div>
 
         <p class="text-foreground">"{{ props.message }}"</p>
@@ -56,17 +56,5 @@ const props = defineProps<{
 
 .animate-fadeIn {
     animation: fadeIn 0.6s ease-out forwards;
-}
-
-.delay-0ms {
-    animation-delay: 0ms;
-}
-
-.delay-200ms {
-    animation-delay: 200ms;
-}
-
-.delay-400ms {
-    animation-delay: 400ms;
 }
 </style>

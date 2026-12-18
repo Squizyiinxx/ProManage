@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\CustomActivity;
+use Spatie\Activitylog\ActivityCollection;
+
 return [
 
     /*
@@ -34,15 +37,14 @@ return [
      * It should implement the Spatie\Activitylog\Contracts\Activity interface
      * and extend Illuminate\Database\Eloquent\Model.
      */
-    'activity_model' => \App\Models\CustomActivity::class,
-    'activity_collection' => \Spatie\Activitylog\ActivityCollection::class,
+    'activity_model' => CustomActivity::class,
+    'activity_collection' => ActivityCollection::class,
 
     /*
      * This is the name of the table that will be created by the migration and
      * used by the Activity model shipped with this package.
      */
     'table_name' => env('ACTIVITY_LOGGER_TABLE_NAME', 'activity_log'),
-    'default_auth_driver' => null,
     /*
      * This is the database connection that will be used by the migration and
      * the Activity model shipped with this package. In case it's not set

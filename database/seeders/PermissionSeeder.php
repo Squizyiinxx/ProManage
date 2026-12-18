@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Permission;
 use App\Models\Role;
+use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
@@ -19,7 +19,7 @@ class PermissionSeeder extends Seeder
         // User
         'user.view', 'user.create', 'user.update', 'user.delete', 'user.assign_role',
         // Role & Permission
-        'role.view', 'role.create', 'role.update', 'role.delete','manage.permissions',
+        'role.view', 'role.create', 'role.update', 'role.delete', 'manage.permissions',
         // Audit
         'audit.view', 'audit.export',
         // Excel
@@ -29,26 +29,24 @@ class PermissionSeeder extends Seeder
     protected array $rolesPermissions = [
         'admin' => [
             'project.view', 'project.create', 'project.update', 'project.delete', 'project.export',
-            'client.view',
             'task.view', 'task.create', 'task.update', 'task.delete', 'task.assign',
-            'role.view', 'role.create', 'role.update', 'role.delete',
+            'client.view', 'client.create', 'client.update', 'client.delete',
+            'user.view', 'user.create', 'user.update', 'user.delete', 'user.assign_role',
+            'role.view', 'role.create', 'role.update', 'role.delete', 'manage.permissions',
             'audit.view', 'audit.export',
             'export.excel', 'import.excel',
         ],
         'manager' => [
             'project.view', 'project.create', 'project.update', 'project.delete', 'project.export',
-            'client.view',
+            'client.view', 'client.create', 'client.update', 'client.delete',
             'task.view', 'task.create', 'task.update', 'task.delete', 'task.assign',
-            'role.view', 'role.create', 'role.update', 'role.delete',
-            'audit.view', 'audit.export',
+            'audit.view',
             'export.excel', 'import.excel',
         ],
         'tim' => [
-            'project.view', 'project.export',
+            'project.view',
             'task.view',
-            'role.view', 'role.create', 'role.update', 'role.delete',
-            'audit.view', 'audit.export',
-            'export.excel', 'import.excel',
+            'task.update',
         ],
     ];
 
@@ -75,4 +73,3 @@ class PermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }
-

@@ -2,12 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
-use App\Models\Role;
-
 
 class userSeeder extends Seeder
 {
@@ -16,20 +13,40 @@ class userSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'admin@promanage.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-        $admin->assignRole('admin');
+        $accounts = [
+            [
+                'email' => 'admin@promanage.test',
+                'name' => 'Admin',
+                'role' => 'admin',
+            ],
+            [
+                'email' => 'manager@promanage.test',
+                'name' => 'Manager',
+                'role' => 'manager',
+            ],
+            [
+                'email' => 'tim@promanage.test',
+                'name' => 'Team Member',
+                'role' => 'tim',
+            ],
+        ];
 
-        $manager = User::create([
-            'name' => 'Manager',
-            'email' => 'manager@promanage.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-        $manager->assignRole('manager');
+        foreach ($accounts as $account) {
+            $user = User::firstOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => Hash::make('password123'),
+                    'is_active' => true,
+                ]
+            );
+
+            if ($user->email_verified_at === null) {
+                $user->email_verified_at = now();
+                $user->save();
+            }
+
+            $user->syncRoles([$account['role']]);
+        }
     }
 }

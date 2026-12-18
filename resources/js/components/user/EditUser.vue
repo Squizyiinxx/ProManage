@@ -4,7 +4,7 @@ import { handleFormUpdate } from '@/lib/utils';
 import { RoleProps, User } from '@/types';
 import { useForm } from '@inertiajs/vue3';
 import { Pen } from 'lucide-vue-next';
-import { onMounted } from 'vue';
+import { watch } from 'vue';
 import FormUser from './FormUser.vue';
 
 const props = defineProps<{
@@ -17,22 +17,51 @@ const form = useForm({
     email: '',
     role: '',
     is_active: 1,
+    password: '',
+    password_confirmation: '',
 });
-onMounted(() => {
-    form.name = props.user.name;
+
+const syncForm = () => {
+    form.name = props.user.name ?? '';
     form.email = props.user.email ?? '';
     form.role = props.user.role?.uuid ?? '';
     form.is_active = props.user.is_active ? 1 : 0;
-});
+    form.password = '';
+    form.password_confirmation = '';
+};
+
+watch(() => props.user, syncForm, { immediate: true });
 </script>
 
 <template>
-    <DialogLayout :title="title" route-name="user.update" method="put" :route-params="props.user.id" :form="form">
+    <DialogLayout
+        :title="title"
+        route-name="user.update"
+        method="put"
+        :route-params="props.user.id"
+        :form="form"
+        @opened="syncForm"
+        @closed="syncForm"
+    >
         <template #trigger>
-            <Pen class="mr-2 h-5 w-5 text-yellow-400" />
+            <button
+                type="button"
+                aria-label="Edit User"
+                title="Edit User"
+                class="cursor-pointer rounded-full p-1 text-amber-500 transition hover:bg-muted hover:text-amber-600"
+            >
+                <Pen class="h-4 w-4" />
+            </button>
         </template>
         <template #contentMain="{ form, title, submit }">
-            <FormUser desc="Edit user profile" :form="form" @update:form="handleFormUpdate(form, $event)" :title="title" :submit="submit" />
+            <FormUser
+                desc="Edit user profile, role assignment, or optionally set a new password."
+                :form="form"
+                :is-edit="true"
+                @update:form="handleFormUpdate(form, $event)"
+                :title="title"
+                :submit="submit"
+            />
         </template>
     </DialogLayout>
 </template>

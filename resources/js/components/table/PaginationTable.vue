@@ -1,58 +1,73 @@
 <script setup lang="ts">
 import { Pagination } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { computed, defineProps } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps<{
-    pagination?: Pagination<any[]> | null;
+    pagination?: Pagination<any> | null;
+    only?: string[];
 }>();
-
-const getPageLink = (page: number) => {
-    const query = new URLSearchParams(window.location.search);
-    query.set('page', page.toString());
-    return `${props.pagination?.path}?${query.toString()}`;
-};
 
 const visibleLinks = computed(() => {
     return (
-        props.pagination?.links?.filter((link) => link.url && !['previous', 'next'].some((keyword) => link.label.toLowerCase().includes(keyword))) ||
-        []
+        props.pagination?.links?.filter(
+            (link) => link.url && !['previous', 'next'].some((keyword) => link.label.toLowerCase().includes(keyword)),
+        ) || []
     );
 });
 </script>
 
 <template>
-    <div v-if="pagination && pagination.total > pagination.per_page" class="pagination my-4 flex justify-start space-x-2">
-        <Link
-            v-if="pagination.current_page > 1"
-            :href="getPageLink(pagination.current_page - 1)"
-            class="bg-primary-foreground rounded px-4 py-2 text-white disabled:opacity-50"
-        >
-            Prev
-        </Link>
-        <Link
-            v-for="(link, index) in visibleLinks"
-            :aria-current="link.active ? 'page' : null"
-            :aria-label="`Go to page ${link.label}`"
-            :key="index"
-            :href="link.url ?? ''"
-            :class="['rounded px-4 py-2 text-white shadow-md', link.active ? 'bg-primary' : 'bg-primary-foreground']"
-        >
-            {{ link.label }}
-        </Link>
+    <div v-if="pagination && pagination.total > 0" class="my-4 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-muted-foreground text-sm">
+            Showing {{ pagination.from ?? 0 }}–{{ pagination.to ?? 0 }} of {{ pagination.total }}
+        </p>
 
-        <Link
-            v-if="pagination && pagination.current_page < pagination.last_page"
-            :href="getPageLink(pagination.current_page + 1)"
-            class="bg-primary-foreground rounded px-4 py-2 text-white disabled:opacity-50"
-        >
-            Next
-        </Link>
+        <div v-if="pagination.total > pagination.per_page" class="pagination flex flex-wrap items-center gap-2">
+            <Link
+                v-if="pagination.prev_page_url"
+                :href="pagination.prev_page_url"
+                :only="only"
+                preserve-scroll
+                preserve-state
+                class="bg-card text-foreground border-border hover:bg-muted rounded-md border px-3 py-1.5 text-sm font-medium shadow-xs"
+            >
+                Prev
+            </Link>
+            <Link
+                v-for="(link, index) in visibleLinks"
+                :aria-current="link.active ? 'page' : null"
+                :aria-label="`Go to page ${link.label}`"
+                :key="index"
+                :href="link.url ?? ''"
+                :only="only"
+                preserve-scroll
+                preserve-state
+                :class="[
+                    'rounded-md border px-3 py-1.5 text-sm font-medium shadow-xs',
+                    link.active
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-card text-foreground border-border hover:bg-muted',
+                ]"
+            >
+                {{ link.label }}
+            </Link>
+            <Link
+                v-if="pagination.next_page_url"
+                :href="pagination.next_page_url"
+                :only="only"
+                preserve-scroll
+                preserve-state
+                class="bg-card text-foreground border-border hover:bg-muted rounded-md border px-3 py-1.5 text-sm font-medium shadow-xs"
+            >
+                Next
+            </Link>
+        </div>
     </div>
 </template>
 
 <style scoped>
 .pagination a {
-    transition: background-color 0.3s;
+    transition: background-color 0.2s;
 }
 </style>

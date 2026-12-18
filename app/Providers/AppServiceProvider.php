@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\CustomActivity;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -20,8 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Activity::saving(function ($activity) {
-            if (auth()->check()) {
+        if ($this->app->environment('production') || config('app.force_https')) {
+            URL::forceScheme('https');
+        }
+
+        CustomActivity::saving(function (CustomActivity $activity) {
+            if (empty($activity->causer_id) && auth()->check()) {
                 $activity->causer_id = auth()->id();
                 $activity->causer_type = get_class(auth()->user());
             }

@@ -1,13 +1,15 @@
 # ProManage
 
+ProManage is a Laravel 12 + Inertia + Vue 3 + TypeScript project management platform featuring role-based access control (RBAC), project/task/client/user CRUD, PDF attachments, Excel import/export, and audit history tracking.
+
 ## Setup Development Environment
 
 ### Prerequisites
 
-- PHP 8.2 or higher
+- PHP 8.2 or higher (with `pdo_pgsql` / `pgsql` enabled for PostgreSQL/Supabase)
 - Composer
 - Node.js 18 or higher
-- MySQL 8.0
+- Supabase (PostgreSQL), MySQL 8.0, or SQLite (SQLite `:memory:` is used for tests)
 
 ### Installation Steps
 
@@ -33,84 +35,84 @@ npm install
 4. Configure your environment
 
 ```bash
-# Copy the example environment file
 cp .env.example .env
-
-# Generate application key
 php artisan key:generate
 ```
 
-5. Database Setup
+For **Supabase**, set `DB_CONNECTION=pgsql`, `DB_SSLMODE=require`, and use the **Session pooler** host (`aws-0-<region>.pooler.supabase.com`, port `5432`, user `postgres.<project-ref>`) when connecting from IPv4 networks. The migration automatically adds foreign-key indexes and enables PostgreSQL Row-Level Security (RLS) on all `public` tables so Supabase's Data API stays locked down while Laravel accesses the database as the owner role.
+
+5. Database setup & seeding
 
 ```bash
-# Create a new MySQL database
-mysql -u root -p
-CREATE DATABASE promanage;
-exit
-
-# Update .env with your database credentials
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=promanage
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-
 # Run migrations
 php artisan migrate
 
-# Optional: Seed the database with sample data
+# Seed roles, permissions, demo accounts, sample clients, projects, and tasks
 php artisan db:seed
 ```
 
-6. Start the development server
+Seeded demo accounts (password: `password123`):
+
+- **Admin**: `admin@promanage.test`
+- **Manager**: `manager@promanage.test`
+- **Team Member**: `tim@promanage.test`
+
+6. Start the development servers
 
 ```bash
-npm run dev
+composer run dev
+```
+
+Or run them separately:
+
+```bash
 php artisan serve
+php artisan queue:listen --tries=1
+npm run dev
 ```
 
-### Running Tests Locally
+### Running Tests & Checks
 
-1. Create a test database
+Tests use SQLite `:memory:` configured via `.env.testing` and `phpunit.xml` — no external database is required. Run `npm run build` before `php artisan test` so `public/build/manifest.json` is available for Inertia page tests.
 
 ```bash
-mysql -u root -p
-CREATE DATABASE promanage_testing;
-exit
-```
-
-2. Create `.env.testing` file (do not commit this file)
-
-```bash
-cp .env .env.testing
-```
-
-3. Update `.env.testing` with your test database
-
-```
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=promanage_testing
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-```
-
-4. Run tests
-
-```bash
+npm run build
 php artisan test
+npx vue-tsc --noEmit
+npx eslint .
 ```
 
-## CI/CD
+## Production Deployment (Docker / Railway / Render / VPS)
 
-The project includes GitHub Actions workflow that:
+ProManage ships with a multi-stage `Dockerfile` (PHP 8.3 + Apache + Vite asset build + `pdo_pgsql`/`gd`/`zip`/`opcache`) that automatically binds to `$PORT` (default `8080`) and exposes `/up` as a healthcheck endpoint.
 
-- Runs on Ubuntu latest
-- Sets up PHP 8.2
-- Sets up Node.js 18
-- Creates a temporary MySQL database for testing
-- Runs all tests in parallel
+Recommended environment variables for production (with Supabase PostgreSQL):
 
-No external database is required for CI/CD as it uses a temporary MySQL instance.
+```env
+APP_NAME=ProManage
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:...
+APP_URL=https://your-domain.com
+APP_TIMEZONE=Asia/Jakarta
+FORCE_HTTPS=true
+TRUSTED_PROXIES=*
+
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-<region>.pooler.supabase.com
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=postgres.<project-ref>
+DB_PASSWORD=<rotated-password>
+DB_SSLMODE=require
+
+SESSION_DRIVER=database
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+MAIL_MAILER=log
+```
+
+- Mount a persistent volume at `/var/www/html/storage/app/private` so uploaded PDF attachments and generated Excel exports persist across deployments (or configure an S3-compatible disk such as Supabase Storage).
+- Set `RUN_MIGRATIONS=true` on a single-instance deploy (or run `php artisan migrate --force` as a release command).

@@ -1,30 +1,25 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { FileSpreadsheet, History, MoonStar, ShieldCheck } from 'lucide-vue-next';
+
+const highlights = [
+    { label: 'RBAC & Izin Granular', icon: ShieldCheck },
+    { label: 'Audit Trail Lengkap', icon: History },
+    { label: 'Import & Export Excel', icon: FileSpreadsheet },
+    { label: 'Mode Terang & Gelap', icon: MoonStar },
+];
+</script>
 
 <template>
-    <div class="pt-6">
-        <p class="text-muted-foreground text-sm">Trusted by leading companies:</p>
-        <div class="mt-4 flex flex-wrap items-center gap-6">
-            <div class="flex h-12 items-center justify-center rounded-lg bg-gray-50 px-6 shadow-sm transition-shadow hover:shadow-md">
-                <div class="text-xl font-bold text-blue-600">Microsoft</div>
-            </div>
-
-            <div class="flex h-12 items-center justify-center rounded-lg bg-gray-50 px-6 shadow-sm transition-shadow hover:shadow-md">
-                <div class="flex items-center justify-center space-x-1">
-                    <span class="text-xl font-bold text-blue-600">G</span>
-                    <span class="text-xl font-bold text-red-500">o</span>
-                    <span class="text-xl font-bold text-yellow-500">o</span>
-                    <span class="text-xl font-bold text-blue-600">g</span>
-                    <span class="text-xl font-bold text-green-500">l</span>
-                    <span class="text-xl font-bold text-red-500">e</span>
-                </div>
-            </div>
-
-            <div class="flex h-12 items-center justify-center rounded-lg bg-gray-50 px-6 shadow-sm transition-shadow hover:shadow-md">
-                <div class="text-xl font-bold text-orange-500">Amazon</div>
-            </div>
-
-            <div class="flex h-12 items-center justify-center rounded-lg bg-gray-50 px-6 shadow-sm transition-shadow hover:shadow-md">
-                <div class="text-xl font-bold text-blue-800">IBM</div>
+    <div class="pt-4">
+        <p class="text-muted-foreground text-sm font-medium">Kapabilitas inti siap pakai:</p>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+            <div
+                v-for="item in highlights"
+                :key="item.label"
+                class="bg-card border-border text-foreground flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium shadow-xs"
+            >
+                <component :is="item.icon" class="text-primary h-4 w-4 shrink-0" />
+                <span>{{ item.label }}</span>
             </div>
         </div>
     </div>

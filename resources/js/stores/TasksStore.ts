@@ -1,19 +1,19 @@
 import { useFilterHandler } from '@/composables/useFilterProject';
-import { Pagination, Project, RoleProps, Tasks, User } from '@/types';
+import { Pagination, Project, RoleProps, SortOrder, Task, User } from '@/types';
 import { TaskFilters } from '@/types/task';
 import { defineStore } from 'pinia';
 
-const doFilter = useFilterHandler('tasks');
+const doFilter = useFilterHandler('tasks', 300, ['tasks', 'filters']);
 
 export const useTaskStore = defineStore('tasks', {
     state: () => ({
-        tasks: null as Pagination<Tasks[]> | null,
+        tasks: null as Pagination<Task> | null,
         tim: null as User<RoleProps>[] | null,
         projects: null as Project[] | null,
 
         search: '',
         sortBy: 'created_at' as string,
-        sortOrder: 'desc' as any,
+        sortOrder: 'desc' as SortOrder,
         showTrashed: false,
 
         status: '' as string,
@@ -25,7 +25,7 @@ export const useTaskStore = defineStore('tasks', {
     }),
 
     actions: {
-        setTask(TaskPagination: Pagination<Tasks[]>) {
+        setTask(TaskPagination: Pagination<Task>) {
             this.tasks = TaskPagination;
         },
         setTim(tim: User<RoleProps>[]) {
@@ -37,8 +37,10 @@ export const useTaskStore = defineStore('tasks', {
 
         setFilters(filters: TaskFilters) {
             this.search = filters.search || '';
-            this.sortBy = ['title', 'created_at', 'due_date'].includes(filters.sortBy ?? '') ? filters.sortBy : 'created_at';
-            this.sortOrder = ['asc', 'desc'].includes(filters.sortOrder ?? '') ? filters.sortOrder : 'desc';
+            this.sortBy = ['title', 'created_at', 'due_date', 'status', 'priority', 'assigned_to'].includes(filters.sortBy ?? '')
+                ? (filters.sortBy as string)
+                : 'created_at';
+            this.sortOrder = ['asc', 'desc'].includes(filters.sortOrder ?? '') ? (filters.sortOrder as SortOrder) : 'desc';
             this.showTrashed = String(filters.trashed) === '1' || filters.trashed === true;
 
             this.status = filters.status || '';

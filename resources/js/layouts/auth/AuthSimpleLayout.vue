@@ -14,7 +14,7 @@ defineProps<{
                 <div class="flex flex-col items-center gap-4">
                     <Link :href="route('home')" class="flex flex-col items-center gap-2 font-medium">
                         <div class="mb-1 flex h-16 w-16 items-center justify-center rounded-md">
-                            <img src="/assets/logoPro.png" alt="Promanage Logo" class="aspect-video h-full" />
+                            <img src="/assets/logoPro.png" alt="ProManage Logo" class="h-full w-full object-contain" />
                         </div>
                         <span class="sr-only">{{ title }}</span>
                     </Link>

@@ -1,13 +1,17 @@
-import { SortField } from '@/types/project';
-import { Client } from '.';
-export interface FiltersClient {
-    search?: string;
-    sortBy?: SortField;
-    sortOrder?: SortOrder;
-    trashed?: boolean;
+import { Filters } from '.';
+
+export interface FiltersClient extends Filters {
+    datePreset?: string;
 }
 
-export interface ClientForm extends Client {
-    errors: Client;
+export interface ClientForm {
+    name: string;
+    email: string;
+    phone: string;
+    company: string;
+    address: string;
+    is_active?: boolean | number;
+    processing?: boolean;
+    errors: Partial<Record<'name' | 'email' | 'phone' | 'company' | 'address' | 'is_active', string>>;
     post: (url: string) => void;
 }

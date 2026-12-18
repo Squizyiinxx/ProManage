@@ -12,7 +12,8 @@ trait WithActivityLogging
         return LogOptions::defaults()
             ->logOnly($this->logAttributes ?? ['*'])
             ->useLogName($this->logName ?? class_basename($this))
-            ->logOnlyDirty();
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
     }
 
     public function tapActivity(Activity $activity, string $eventName)
@@ -22,9 +23,11 @@ trait WithActivityLogging
             $activity->causer_type = get_class(auth()->user());
         }
 
-        $modelName = $this->logName ?? class_basename($this);
-        $actor = auth()->check() ? auth()->user()->name : 'System';
+        if (blank($activity->description) || $activity->description === $eventName) {
+            $modelName = $this->logName ?? class_basename($this);
+            $actor = auth()->check() ? auth()->user()->name : 'System';
 
-        $activity->description = "{$actor} {$eventName} {$modelName}";
+            $activity->description = "{$actor} {$eventName} {$modelName}";
+        }
     }
 }

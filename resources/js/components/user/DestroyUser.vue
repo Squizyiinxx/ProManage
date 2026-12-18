@@ -2,7 +2,7 @@
 import { RoleProps, User } from '@/types';
 import { router } from '@inertiajs/vue3';
 import { Trash2 } from 'lucide-vue-next';
-import { DialogTrigger } from 'reka-ui';
+import { DialogDescription, DialogTitle } from 'reka-ui';
 import { ref } from 'vue';
 import ModalDialog from '../ModalDialog.vue';
 import { Button } from '../ui/button';
@@ -13,10 +13,17 @@ const props = defineProps<{
 }>();
 
 const isOpen = ref(false);
+const processing = ref(false);
+
 const submit = () => {
+    processing.value = true;
     router.delete(route('user.destroy', props.user.id), {
+        preserveScroll: true,
         onSuccess: () => {
             isOpen.value = false;
+        },
+        onFinish: () => {
+            processing.value = false;
         },
     });
 };
@@ -25,29 +32,28 @@ const submit = () => {
 <template>
     <ModalDialog v-model:open="isOpen">
         <template #trigger>
-            <DialogTrigger as-child>
-                <button
-                    @click="isOpen = true"
-                    varian
-                    type="button"
-                    arial-label="Delete client"
-                    class="cursor-pointer rounded-full p-1 text-red-600 hover:bg-gray-100 hover:text-red-900"
-                >
-                    <Trash2 class="h-5 w-5" />
-                </button>
-            </DialogTrigger>
+            <button
+                type="button"
+                aria-label="Delete User"
+                title="Delete User"
+                class="cursor-pointer rounded-full p-1 text-rose-600 transition hover:bg-muted hover:text-rose-700"
+            >
+                <Trash2 class="h-4 w-4" />
+            </button>
         </template>
         <template #contentMain>
-            <form @submit.prevent="submit">
-                <div class="flex flex-col gap-4">
-                    <h2 class="text-primary text-lg font-semibold">Delete {{ props.title }}</h2>
-                    <p class="text-muted-foreground text-sm text-pretty">
-                        Are you sure you want to delete the {{ props.title }} {{ props.user.name }}"?
-                    </p>
-                    <div class="flex w-full justify-between">
-                        <Button type="button" variant="secondary" @click="isOpen = false" class="">Cancel</Button>
-                        <Button type="submit" variant="destructive">Delete</Button>
-                    </div>
+            <form @submit.prevent="submit" class="space-y-4">
+                <div>
+                    <DialogTitle class="text-primary text-lg font-semibold">Delete {{ props.title }}</DialogTitle>
+                    <DialogDescription class="text-muted-foreground mt-1 text-sm text-pretty">
+                        Are you sure you want to delete the {{ props.title }} "{{ props.user.name }}"?
+                    </DialogDescription>
+                </div>
+                <div class="flex w-full justify-end gap-3">
+                    <Button type="button" variant="outline" @click="isOpen = false" :disabled="processing">Cancel</Button>
+                    <Button type="submit" variant="destructive" :disabled="processing">
+                        {{ processing ? 'Deleting...' : 'Delete' }}
+                    </Button>
                 </div>
             </form>
         </template>

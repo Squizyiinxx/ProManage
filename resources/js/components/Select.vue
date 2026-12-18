@@ -12,7 +12,6 @@ import {
     SelectRoot,
     SelectScrollDownButton,
     SelectScrollUpButton,
-    SelectSeparator,
     SelectTrigger,
     SelectValue,
     SelectViewport,
@@ -22,6 +21,7 @@ const props = defineProps<{
     defaultValue?: string | number;
     modelValue?: string | number;
     title?: string;
+    placeholder?: string;
     options: any[] | null;
 }>();
 
@@ -38,46 +38,45 @@ const modelValue = useVModel(props, 'modelValue', emits, {
 <template>
     <SelectRoot v-model="modelValue">
         <SelectTrigger
-            class="bg-primary data-[placeholder]:text-accent-foreground inline-flex h-[35px] w-full items-center justify-between gap-[5px] rounded-lg border px-[15px] text-sm leading-none shadow-sm outline-none"
-            aria-label="Customise options"
+            class="border-input bg-background text-foreground data-[placeholder]:text-muted-foreground focus:ring-ring inline-flex h-9 w-full items-center justify-between gap-2 rounded-md border px-3 text-sm leading-none shadow-xs outline-none focus:ring-2"
+            :aria-label="props.title || 'Select option'"
         >
-            <SelectValue class="text-primary-foreground" :placeholder="`Select ${props.title}...`" />
-            <ChevronDown />
+            <SelectValue class="truncate" :placeholder="props.placeholder || `Select ${props.title || 'option'}...`" />
+            <ChevronDown class="text-muted-foreground h-4 w-4 shrink-0" />
         </SelectTrigger>
 
         <SelectPortal>
             <SelectContent
-                class="bg-primary-foreground data-[side=top]:animate-slideDownAndFade hover:data-[side=top]:animate-slideDownAndFade data-[side=right]:animate-slideLeftAndFade data-[side=bottom]:animate-slideUpAndFade data-[side=left]:animate-slideRightAndFade z-[100] min-w-[160px] rounded-lg border shadow-sm will-change-[opacity,transform]"
+                class="border-border bg-popover text-popover-foreground data-[side=top]:animate-slideDownAndFade data-[side=right]:animate-slideLeftAndFade data-[side=bottom]:animate-slideUpAndFade data-[side=left]:animate-slideRightAndFade z-[120] max-h-60 min-w-[160px] rounded-lg border shadow-md will-change-[opacity,transform]"
                 :side-offset="5"
             >
-                <SelectScrollUpButton class="text-violet11 flex h-[25px] cursor-default items-center justify-center bg-white">
-                    <ChevronUp class="text-primary h-4 w-4" />
+                <SelectScrollUpButton class="bg-popover text-muted-foreground flex h-6 cursor-default items-center justify-center">
+                    <ChevronUp class="h-4 w-4" />
                 </SelectScrollUpButton>
 
-                <SelectViewport class="p-[5px]">
-                    <SelectLabel class="text-mauve11 px-[25px] text-xs leading-[25px]">
-                        <span class="text-primary-foreground text-xs leading-none">Select {{ props.title }}</span>
+                <SelectViewport class="p-1">
+                    <SelectLabel v-if="props.title" class="text-muted-foreground px-6 py-1.5 text-xs font-medium">
+                        Select {{ props.title }}
                     </SelectLabel>
                     <SelectGroup>
                         <SelectItem
                             v-for="(option, index) in props.options"
-                            :key="index"
-                            class="text-foreground data-[disabled]:text-muted data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground relative flex h-[25px] items-center rounded-[3px] pr-[35px] pl-[25px] text-xs leading-none select-none data-[disabled]:pointer-events-none data-[highlighted]:cursor-pointer data-[highlighted]:outline-none"
-                            :value="option?.id || option?.uuid"
+                            :key="option?.id ?? option?.uuid ?? index"
+                            class="text-popover-foreground data-[disabled]:text-muted-foreground data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground relative flex h-8 items-center rounded-sm pr-8 pl-7 text-sm select-none data-[disabled]:pointer-events-none data-[highlighted]:cursor-pointer data-[highlighted]:outline-none"
+                            :value="option?.id ?? option?.uuid"
                         >
-                            <SelectItemIndicator class="absolute left-0 inline-flex w-[25px] items-center justify-center">
-                                <CheckCheck class="text-primary h-4 w-4" />
+                            <SelectItemIndicator class="absolute left-0 inline-flex w-6 items-center justify-center">
+                                <CheckCheck class="h-4 w-4" />
                             </SelectItemIndicator>
-                            <SelectItemText class="text-sm font-bold">
+                            <SelectItemText class="truncate font-medium">
                                 {{ option.name }}
                             </SelectItemText>
                         </SelectItem>
                     </SelectGroup>
-                    <SelectSeparator class="bg-green6 m-[5px] h-[1px]" />
                 </SelectViewport>
 
-                <SelectScrollDownButton class="text-violet11 flex h-[25px] cursor-default items-center justify-center bg-white">
-                    <ChevronDown class="text-primary-foreground h-4 w-4" />
+                <SelectScrollDownButton class="bg-popover text-muted-foreground flex h-6 cursor-default items-center justify-center">
+                    <ChevronDown class="h-4 w-4" />
                 </SelectScrollDownButton>
             </SelectContent>
         </SelectPortal>

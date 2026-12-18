@@ -5,7 +5,7 @@ import type { RoleProps, User } from '@/types';
 import { computed } from 'vue';
 
 interface Props {
-    user: User<RoleProps>;
+    user: User<RoleProps | null>;
     showEmail?: boolean;
 }
 

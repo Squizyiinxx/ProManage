@@ -14,22 +14,26 @@ defineProps<{
 </script>
 
 <template>
-    <RelatedLayout :title="title" :data="projects" :view-all-route="`/projects?search=${taskName}&sortBy=created_at&sortOrder=desc&trashed=false`">
+    <RelatedLayout
+        :title="title"
+        :data="projects"
+        :view-all-route="`/projects?search=${encodeURIComponent(taskName)}&sortBy=created_at&sortOrder=desc`"
+    >
         <template #icon>
             <PencilLine class="text-primary mr-2 h-5 w-5" />
         </template>
         <template #main>
-            <div v-if="projects?.length === 0" class="text-center text-gray-500">
+            <div v-if="!projects || projects.length === 0" class="text-muted-foreground text-center text-sm">
                 <p>No related projects available.</p>
             </div>
-            <CardList v-else v-for="project in projects" :key="project.id" class="flex items-center font-mono text-sm">
-                <span class="bg-foreground h-2 w-2 rounded-full" />
-                <Link :href="route('projects.show', project?.id)" class="hover:text-primary col-span-2 font-mono text-sm capitalize hover:underline"
-                    >{{ project?.name }}
-                </Link>
-                <span class="col-span-2 rounded-lg font-mono text-sm shadow-sm">
-                    <StatusBadge :status="project.status" />
-                </span>
+            <CardList v-else v-for="project in projects" :key="project.id" class="flex items-center justify-between text-sm">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-primary h-2 w-2 shrink-0 rounded-full" />
+                    <Link :href="route('projects.show', project.id)" class="hover:text-primary capitalize hover:underline">
+                        {{ project.name }}
+                    </Link>
+                </div>
+                <StatusBadge :status="project.status" />
             </CardList>
         </template>
     </RelatedLayout>

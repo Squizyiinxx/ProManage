@@ -3,35 +3,29 @@ import { Client, Pagination, SortOrder } from '@/types';
 import { FiltersClient } from '@/types/client';
 import { defineStore } from 'pinia';
 
-const doFilter = useFilterHandler('clients');
+const doFilter = useFilterHandler('clients', 300, ['clients', 'filters']);
 
 export const useClientStore = defineStore('clients', {
     state: () => ({
-        clients: null as Pagination<Client[]> | null,
+        clients: null as Pagination<Client> | null,
         search: '',
-        sortBy: '' as string,
+        sortBy: 'name' as string,
         sortOrder: 'asc' as SortOrder,
         showTrashed: false,
         showFilters: false,
         datePreset: '' as string,
     }),
     actions: {
-        setClient(clientPagination: Pagination<Client[]>) {
+        setClient(clientPagination: Pagination<Client>) {
             this.clients = clientPagination;
         },
 
         setFilters(filters: FiltersClient) {
             this.search = filters.search || '';
-            this.sortBy = filters.sortBy || 'name';
-            this.sortOrder = filters.sortOrder || 'asc';
+            this.sortBy = filters.sortBy && ['name', 'company', 'created_at', 'is_active'].includes(filters.sortBy) ? filters.sortBy : 'name';
+            this.sortOrder = filters.sortOrder && ['asc', 'desc'].includes(filters.sortOrder) ? filters.sortOrder : 'asc';
             this.showTrashed = String(filters.trashed) === '1' || filters.trashed === true;
-            if (this.sortBy && !['name', 'created_at', 'status'].includes(this.sortBy)) {
-                this.sortBy = 'name';
-            }
-
-            if (this.sortOrder && !['asc', 'desc'].includes(this.sortOrder)) {
-                this.sortOrder = 'asc';
-            }
+            this.datePreset = filters.datePreset || '';
         },
 
         toggleSort(column: string) {

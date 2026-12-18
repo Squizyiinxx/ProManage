@@ -2,8 +2,8 @@
 
 namespace App\Services\Audit;
 
-use App\Models\Role;
 use App\Models\Permission;
+use App\Models\Role;
 
 class RoleAuditService
 {
@@ -15,22 +15,23 @@ class RoleAuditService
         $addedNames = Permission::whereIn('uuid', $added)->pluck('name')->toArray();
         $removedNames = Permission::whereIn('uuid', $removed)->pluck('name')->toArray();
 
-        $description = 'Updated permissions for Role "' . $role->name . '"';
-        if (!empty($addedNames)) {
-            $description .= ': added [' . implode(', ', $addedNames) . ']';
+        $description = 'Updated permissions for Role "'.$role->name.'"';
+        if (! empty($addedNames)) {
+            $description .= ': added ['.implode(', ', $addedNames).']';
         }
-        if (!empty($removedNames)) {
-            $description .= (!empty($addedNames) ? ', ' : ': ') . 'removed [' . implode(', ', $removedNames) . ']';
+        if (! empty($removedNames)) {
+            $description .= (! empty($addedNames) ? ', ' : ': ').'removed ['.implode(', ', $removedNames).']';
         }
 
-        activity('role')
+        activity('Role')
             ->performedOn($role)
             ->causedBy(auth()->user())
+            ->event('updated')
             ->withProperties([
                 'note' => $description,
                 'added' => $addedNames,
                 'removed' => $removedNames,
             ])
-            ->log('permissions_updated');
+            ->log('Updated role permissions');
     }
 }

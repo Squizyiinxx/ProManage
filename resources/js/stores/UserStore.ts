@@ -2,39 +2,32 @@ import { useFilterHandler } from '@/composables/useFilterProject';
 import { Filters, Pagination, RoleProps, SortOrder, User } from '@/types';
 import { defineStore } from 'pinia';
 
-const doFilter = useFilterHandler('users');
+const doFilter = useFilterHandler('users', 300, ['users', 'filters']);
 
 export const useUserStore = defineStore('users', {
     state: () => ({
-        users: null as Pagination<User<RoleProps>[]> | null,
+        users: null as Pagination<User<RoleProps>> | null,
         role: null as RoleProps[] | null,
         search: '',
-        sortBy: '' as string,
+        sortBy: 'name' as string,
         sortOrder: 'asc' as SortOrder,
         showTrashed: false,
         showFilters: false,
     }),
 
     actions: {
-        setUser(userPagination: Pagination<User<RoleProps>[]>) {
+        setUser(userPagination: Pagination<User<RoleProps>>) {
             this.users = userPagination;
         },
-        setRole(clientPagination: RoleProps[]) {
-            this.role = clientPagination;
+        setRole(roles: RoleProps[]) {
+            this.role = roles;
         },
 
         setFilters(filters: Filters) {
             this.search = filters.search || '';
-            this.sortBy = filters.sortBy || 'name';
-            this.sortOrder = filters.sortOrder || 'asc';
+            this.sortBy = filters.sortBy && ['name', 'email', 'created_at', 'is_active'].includes(filters.sortBy) ? filters.sortBy : 'name';
+            this.sortOrder = filters.sortOrder && ['asc', 'desc'].includes(filters.sortOrder) ? filters.sortOrder : 'asc';
             this.showTrashed = String(filters.trashed) === '1' || filters.trashed === true;
-            if (this.sortBy && !['name', 'created_at', 'status'].includes(this.sortBy)) {
-                this.sortBy = 'name';
-            }
-
-            if (this.sortOrder && !['asc', 'desc'].includes(this.sortOrder)) {
-                this.sortOrder = 'asc';
-            }
         },
 
         toggleSort(column: string) {

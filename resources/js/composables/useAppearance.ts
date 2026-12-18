@@ -62,9 +62,9 @@ export function initializeTheme() {
     mediaQuery()?.addEventListener('change', handleSystemThemeChange);
 }
 
-export function useAppearance() {
-    const appearance = ref<Appearance>('system');
+const appearance = ref<Appearance>('system');
 
+export function useAppearance() {
     onMounted(() => {
         const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
 
@@ -74,6 +74,10 @@ export function useAppearance() {
     });
 
     function updateAppearance(value: Appearance) {
+        if (typeof window === 'undefined') {
+            return;
+        }
+
         appearance.value = value;
 
         // Store in localStorage for client-side persistence...

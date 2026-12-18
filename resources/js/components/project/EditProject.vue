@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import DialogLayout from '@/layouts/DialogLayout.vue';
-import { handleFormUpdate } from '@/lib/utils';
+import { handleFormUpdate, toDateTimeLocal } from '@/lib/utils';
 import { Project } from '@/types';
 import { useForm } from '@inertiajs/vue3';
 import { Pen } from 'lucide-vue-next';
-import { onMounted } from 'vue';
+import { watch } from 'vue';
 import FormProject from './FormProject.vue';
 
 const props = defineProps<{
@@ -17,29 +17,41 @@ const form = useForm({
     description: '',
     client_id: '',
     manager_id: '',
+    status: 'planned',
     started_at: '',
     deadline: '',
 });
-onMounted(() => {
-    form.name = props.project.name;
-    form.description = props?.project?.description ?? '';
-    form.client_id = props?.project?.client?.id ?? '';
-    form.manager_id = props?.project?.manager?.id ?? '';
-    form.started_at = props.project.started_at ? props.project.started_at.replace(' ', 'T').slice(0, 16) : '';
-    form.deadline = props.project.deadline ? props.project.deadline.replace(' ', 'T').slice(0, 16) : '';
-});
+
+const syncForm = () => {
+    form.name = props.project.name ?? '';
+    form.description = props.project.description ?? '';
+    form.client_id = props.project.client?.id ?? props.project.client_id ?? '';
+    form.manager_id = props.project.manager?.id ?? props.project.manager_id ?? '';
+    form.status = props.project.status ?? 'planned';
+    form.started_at = toDateTimeLocal(props.project.started_at);
+    form.deadline = toDateTimeLocal(props.project.deadline);
+};
+
+watch(() => props.project, syncForm, { immediate: true });
 </script>
 
 <template>
-    <DialogLayout :title="title" route-name="projects.update" method="put" :route-params="props.project.id" :form="form">
+    <DialogLayout :title="title" route-name="projects.update" method="put" :route-params="props.project.id" :form="form" @opened="syncForm">
         <template #trigger>
-            <Pen class="mr-2 h-5 w-5 text-yellow-400" />
+            <button
+                type="button"
+                aria-label="Edit Project"
+                title="Edit Project"
+                class="cursor-pointer rounded-full p-1 text-amber-500 transition hover:bg-muted hover:text-amber-600"
+            >
+                <Pen class="h-4 w-4" />
+            </button>
         </template>
         <template #contentMain="{ form, title, submit }">
             <FormProject
                 :form="form"
                 @update:form="handleFormUpdate(form, $event)"
-                desc="Edit project profile and manage your tasks efficiently."
+                desc="Edit project details and manage its timeline."
                 :title="title"
                 :submit="submit"
             />

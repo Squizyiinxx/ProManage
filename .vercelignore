@@ -1,0 +1,9 @@
+/vendor
+/node_modules
+/tests
+/bootstrap/ssr
+.env
+.env.*
+!.env.example
+.git
+.github

@@ -2,8 +2,11 @@ import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import path from 'path';
 import tailwindcss from "@tailwindcss/vite";
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+
+const vendorZiggyPath = resolve(__dirname, 'vendor/tightenco/ziggy');
 
 export default defineConfig({
     plugins: [
@@ -25,7 +28,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './resources/js'),
-            'ziggy-js': resolve(__dirname, 'vendor/tightenco/ziggy'),
+            ...(existsSync(vendorZiggyPath) ? { 'ziggy-js': vendorZiggyPath } : {}),
         },
     },
 });
